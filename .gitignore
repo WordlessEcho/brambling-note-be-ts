@@ -3,3 +3,4 @@ node_modules
 build
 # .rest files for REST client
 request
+.pnpm-store
