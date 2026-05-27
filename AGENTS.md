@@ -17,7 +17,7 @@ Use the package scripts in `package.json`. The lockfile is `pnpm-lock.yaml`, so 
 - `pnpm install`: install dependencies.
 - `pnpm dev`: run the API with `nodemon` and `NODE_ENV=development`.
 - `pnpm start`: run production mode with `node index.js`.
-- `pnpm test`: run Jest in verbose, single-process mode with `NODE_ENV=test`.
+- `pnpm test`: run Vitest in verbose mode with `NODE_ENV=test`.
 - `pnpm lint`: run ESLint over the repository.
 - `pnpm start:test`: start the server using test configuration.
 
@@ -27,7 +27,7 @@ Code uses CommonJS (`require`/`module.exports`), two-space indentation, no semic
 
 ## Testing Guidelines
 
-Jest is the configured test runner, with Supertest available for API tests. Place tests near the backend code or in a dedicated test folder using names such as `notes.test.js` or `users.test.js`. Tests run with `NODE_ENV=test`, so configure `TEST_MONGODB_URI` separately from production data. Use `controllers/testing.js` only for test-only reset/setup routes.
+Vitest is the configured test runner, with Supertest used for API tests. Keep tests in `tests/` using `*.test.js` names, such as `api.test.js` or `for_testing.test.js`. Shared setup helpers belong in `tests/test_helper.js`. Tests run with `NODE_ENV=test`, Node environment, globals enabled, and file parallelism disabled, so configure `TEST_MONGODB_URI` separately from production data. Use `controllers/testing.js` only for test-only reset/setup routes.
 
 ## Commit & Pull Request Guidelines
 
