@@ -23,7 +23,7 @@ Use the package scripts in `package.json`. The lockfile is `pnpm-lock.yaml`, so 
 
 ## Coding Style & Naming Conventions
 
-Code uses CommonJS (`require`/`module.exports`), two-space indentation, no semicolons, and single quotes. Keep router modules named after their route domain, for example `controllers/notes.js`, and model files singular, for example `models/user.js`. Prefer async/await in controllers and pass unexpected errors to Express middleware when practical.
+Code uses CommonJS (`require`/`module.exports`), two-space indentation, no semicolons, and single quotes in backend source files. ESLint is configured in `eslint.config.mjs` with `@eslint/js` recommended rules, CommonJS source type for `*.js`, Node globals, and `build/**` ignored. Run `pnpm lint` before committing. Keep router modules named after their route domain, for example `controllers/notes.js`, and model files singular, for example `models/user.js`. Prefer async/await in controllers and pass unexpected errors to Express middleware when practical.
 
 ## Testing Guidelines
 
