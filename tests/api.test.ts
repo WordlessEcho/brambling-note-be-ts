@@ -1,22 +1,23 @@
-const mongoose = require('mongoose')
-const supertest = require('supertest')
-require('dotenv').config()
-
-if (!process.env.TEST_MONGODB_URI) {
-  throw new Error('TEST_MONGODB_URI must be set before running API tests')
-}
-
-const app = require('../app')
-const Note = require('../models/note')
-const User = require('../models/user')
-const {
+import mongoose from 'mongoose'
+import supertest from 'supertest'
+import dotenv from 'dotenv'
+import app from '../app'
+import Note from '../models/note'
+import User from '../models/user'
+import {
   createNoteFor,
   createUser,
   initialUsers,
   loginAndGetToken,
   resetDatabase,
   waitForDatabase,
-} = require('./test_helper')
+} from './test_helper'
+
+dotenv.config()
+
+if (!process.env.TEST_MONGODB_URI) {
+  throw new Error('TEST_MONGODB_URI must be set before running API tests')
+}
 
 const api = supertest(app)
 
@@ -139,7 +140,7 @@ describe('notes API', () => {
     const notes = await Note.find({})
     const savedUser = await User.findById(root._id)
     expect(notes).toHaveLength(1)
-    expect(savedUser.notes.map(note => note.toString())).toContain(response.body.id)
+    expect(savedUser!.notes.map(note => note.toString())).toContain(response.body.id)
   })
 
   test('requires a valid token when creating a note', async () => {
@@ -201,7 +202,7 @@ describe('notes API', () => {
     expect(response.body.expireAt).toEqual(expect.any(String))
 
     const deletedNote = await Note.findById(note._id)
-    expect(deletedNote.expireAt).toEqual(expect.any(Date))
+    expect(deletedNote!.expireAt).toEqual(expect.any(Date))
   })
 
   test('does not allow deleting another user note', async () => {

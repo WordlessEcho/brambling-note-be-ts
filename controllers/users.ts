@@ -1,9 +1,11 @@
-const bcrypt = require('bcryptjs')
-const usersRouter = require('express').Router()
-const User = require('../models/user')
-const jwt = require('jsonwebtoken')
-const transporter = require('../utils/transporter')
-const { getRegisterMessage } = require('../utils/email_message')
+import bcrypt from 'bcryptjs'
+import express from 'express'
+import jwt from 'jsonwebtoken'
+import User from '../models/user'
+import transporter from '../utils/transporter'
+import { getRegisterMessage } from '../utils/email_message'
+
+const usersRouter = express.Router()
 
 usersRouter.post('/', async (request, response) => {
   const body = request.body
@@ -35,12 +37,13 @@ usersRouter.post('/', async (request, response) => {
     id: savedUser._id,
   }
 
-  const token = jwt.sign(userForToken, process.env.SECRET, { expiresIn: '1d' })
+  const token = jwt.sign(userForToken, process.env.SECRET as string, { expiresIn: '1d' })
 
   try {
     transporter.sendMail(getRegisterMessage(body.email, body.name, token))
-  } catch (error) {
-    if (error.message.includes('SPAM')) {
+  } catch (error: unknown) {
+    const mailError = error as Error
+    if (mailError.message.includes('SPAM')) {
       console.log(error)
     } else {
       throw error
@@ -48,7 +51,7 @@ usersRouter.post('/', async (request, response) => {
   }
 
   const userForReturned = savedUser.toJSON()
-  delete userForReturned.notes
+  delete (userForReturned as Record<string, unknown>).notes
 
   response.json(userForReturned)
 })
@@ -59,7 +62,7 @@ usersRouter.put('/password', async (request, response) => {
   const user = await User.findOne({ email: body.email })
   const passwordCorrect = user === null
     ? false
-    : await bcrypt.compare(body.password, user.passwordHash)
+    : await bcrypt.compare(body.password, user.passwordHash as string)
 
   if (!(user && passwordCorrect)) {
     return response.status(401).json({
@@ -75,7 +78,7 @@ usersRouter.put('/password', async (request, response) => {
   const savedUser = await user.save()
 
   const userForReturned = savedUser.toJSON()
-  delete userForReturned.notes
+  delete (userForReturned as Record<string, unknown>).notes
 
   response.json(userForReturned)
 })
@@ -91,4 +94,4 @@ usersRouter.get('/:email/is-verified', async (request, response) => {
   }
 })
 
-module.exports = usersRouter
+export default usersRouter

@@ -1,4 +1,4 @@
-const getRegisterMessage = (email, name, token) => ({
+const getRegisterMessage = (email: string, name: string, token: string) => ({
   from: `${process.env.APP_NAME} <${process.env.EMAIL}>`,
   to: `${name} <${email}>`,
   subject: `完成${process.env.APP_NAME}的账号注册`,
@@ -9,4 +9,4 @@ const getRegisterMessage = (email, name, token) => ({
   `
 })
 
-module.exports = { getRegisterMessage }
+export { getRegisterMessage }

@@ -1,12 +1,12 @@
-const palindrome = (string) => {
+const palindrome = (string: string) => {
   return string
     .split('')
     .reverse()
     .join('')
 }
 
-const average = (array) => {
-  const reducer = (sum, item) => {
+const average = (array: number[]) => {
+  const reducer = (sum: number, item: number) => {
     return sum + item
   }
 
@@ -15,7 +15,7 @@ const average = (array) => {
     : array.reduce(reducer, 0) / array.length
 }
 
-module.exports = {
+export {
   palindrome,
   average
 }

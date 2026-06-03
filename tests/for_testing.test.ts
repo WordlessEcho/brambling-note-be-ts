@@ -1,4 +1,4 @@
-const { average, palindrome } = require('../utils/for_testing')
+import { average, palindrome } from '../utils/for_testing'
 
 describe('test utility functions', () => {
   test('palindrome reverses a string', () => {

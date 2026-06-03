@@ -1,11 +1,16 @@
-const notesRouter = require('express').Router()
-const jwt = require('jsonwebtoken')
-const Note = require('../models/note')
-const User = require('../models/user')
+import { Request } from 'express'
+import express from 'express'
+import jwt, { JwtPayload } from 'jsonwebtoken'
+import Note from '../models/note'
+import User from '../models/user'
+
+const notesRouter = express.Router()
+
+const verifyToken = (token: string | null) => jwt.verify(token ?? '', process.env.SECRET as string) as JwtPayload
 
 notesRouter.get('/', async (request, response) => {
   const token = getTokenFrom(request)
-  const decodedToken = jwt.verify(token, process.env.SECRET)
+  const decodedToken = verifyToken(token)
   if (!token || !decodedToken.id) {
     return response.status(401).json({ error: 'token missing or invalid' })
   }
@@ -15,13 +20,16 @@ notesRouter.get('/', async (request, response) => {
     .find({}).populate('user', { email: 1, name: 1 })
 
   // response.json(notes)
-  response.json(notes.filter(n => n.user.id === user.id && !n.expireAt))
+  response.json(notes.filter(n => {
+    const noteUser = n.user as unknown as { id: string }
+    return noteUser.id === user!.id && !n.expireAt
+  }))
 })
 
 notesRouter.get('/:id', async (request, response) => {
   const note = await Note.findById(request.params.id)
   const user = await User.findOne({ notes: request.params.id })
-  const userForReturn = user.toJSON()
+  const userForReturn = user!.toJSON() as Record<string, unknown>
   delete userForReturn.notes
 
   if (note) {
@@ -34,7 +42,7 @@ notesRouter.get('/:id', async (request, response) => {
   }
 })
 
-const getTokenFrom = request => {
+const getTokenFrom = (request: Request) => {
   const authorization = request.get('authorization')
   if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
     return authorization.substring(7)
@@ -45,7 +53,7 @@ const getTokenFrom = request => {
 notesRouter.post('/', async (request, response) => {
   const body = request.body
   const token = getTokenFrom(request)
-  const decodedToken = jwt.verify(token, process.env.SECRET)
+  const decodedToken = verifyToken(token)
   if (!token || !decodedToken.id) {
     return response.status(401).json({ error: 'token missing or invalid' })
   }
@@ -55,14 +63,14 @@ notesRouter.post('/', async (request, response) => {
     content: body.content,
     important: body.important || false,
     date: new Date(),
-    user: user._id
+    user: user!._id
   })
 
   const savedNote = await note.save()
-  user.notes = user.notes.concat(savedNote._id)
-  await user.save()
+  user!.notes = user!.notes.concat(savedNote._id)
+  await user!.save()
 
-  const userForReturn = user.toJSON()
+  const userForReturn = user!.toJSON() as Record<string, unknown>
   delete userForReturn.notes
 
   response.json({
@@ -74,7 +82,7 @@ notesRouter.post('/', async (request, response) => {
 
 notesRouter.delete('/:id', async (request, response) => {
   const token = getTokenFrom(request)
-  const decodedToken = jwt.verify(token, process.env.SECRET)
+  const decodedToken = verifyToken(token)
   if (!token || !decodedToken.id) {
     return response.status(401).json({ error: 'token missing or invalid' })
   }
@@ -101,7 +109,7 @@ notesRouter.delete('/:id', async (request, response) => {
 
 notesRouter.get('/undo-delete/:id', async (request, response) => {
   const token = getTokenFrom(request)
-  const decodedToken = jwt.verify(token, process.env.SECRET)
+  const decodedToken = verifyToken(token)
   if (!token || !decodedToken.id) {
     return response.status(401).json({ error: 'token missing or invalid' })
   }
@@ -128,7 +136,7 @@ notesRouter.get('/undo-delete/:id', async (request, response) => {
 notesRouter.put('/:id', async (request, response, next) => {
   const body = request.body
   const token = getTokenFrom(request)
-  const decodedToken = jwt.verify(token, process.env.SECRET)
+  const decodedToken = verifyToken(token)
   if (!token || !decodedToken.id) {
     return response.status(401).json({ error: 'token missing or invalid' })
   }
@@ -153,7 +161,7 @@ notesRouter.put('/:id', async (request, response, next) => {
   //   })
   //   .catch(error => next(error))
 
-  const userForReturn = user.toJSON()
+  const userForReturn = user.toJSON() as Record<string, unknown>
   delete userForReturn.notes
 
   try {
@@ -166,10 +174,11 @@ notesRouter.put('/:id', async (request, response, next) => {
     } else {
       return response.status(404).json({ error: `note (${request.params.id}) does not exist.` })
     }
-  } catch (e) {
-    response.status(400).json({ error: e.message })
+  } catch (e: unknown) {
+    const error = e as Error
+    response.status(400).json({ error: error.message })
     next(e)
   }
 })
 
-module.exports = notesRouter
+export default notesRouter

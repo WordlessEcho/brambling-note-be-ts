@@ -1,6 +1,8 @@
-const bcrypt = require('bcryptjs')
-const Note = require('../models/note')
-const User = require('../models/user')
+import bcrypt from 'bcryptjs'
+import mongoose from 'mongoose'
+import supertest from 'supertest'
+import Note, { Note as NoteFields } from '../models/note'
+import User, { UserDocument } from '../models/user'
 
 const initialUsers = [
   {
@@ -15,12 +17,18 @@ const initialUsers = [
   },
 ]
 
+type InitialUser = typeof initialUsers[number]
+
+type CreateUserOptions = Partial<InitialUser> & {
+  verified?: boolean
+}
+
 const createUser = async ({
   email = initialUsers[0].email,
   name = initialUsers[0].name,
   password = initialUsers[0].password,
   verified = true,
-} = {}) => {
+}: CreateUserOptions = {}) => {
   const passwordHash = await bcrypt.hash(password, 10)
 
   return User.create({
@@ -32,7 +40,7 @@ const createUser = async ({
   })
 }
 
-const createNoteFor = async (user, noteFields = {}) => {
+const createNoteFor = async (user: UserDocument, noteFields: Partial<NoteFields> = {}) => {
   const note = await Note.create({
     content: 'Test note',
     important: false,
@@ -47,10 +55,10 @@ const createNoteFor = async (user, noteFields = {}) => {
   return note
 }
 
-const loginAndGetToken = async (api, {
+const loginAndGetToken = async (api: ReturnType<typeof supertest>, {
   email = initialUsers[0].email,
   password = initialUsers[0].password,
-} = {}) => {
+}: Partial<InitialUser> = {}) => {
   const response = await api
     .post('/api/login')
     .send({ email, password })
@@ -64,15 +72,15 @@ const resetDatabase = async () => {
   await User.deleteMany({})
 }
 
-const waitForDatabase = async (mongoose) => {
-  if (mongoose.connection.readyState === 1) {
+const waitForDatabase = async (mongooseConnection: typeof mongoose) => {
+  if (mongooseConnection.connection.readyState === 1) {
     return
   }
 
-  await mongoose.connection.asPromise()
+  await mongooseConnection.connection.asPromise()
 }
 
-module.exports = {
+export {
   createNoteFor,
   createUser,
   initialUsers,

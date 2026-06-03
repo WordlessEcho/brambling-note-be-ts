@@ -1,6 +1,7 @@
 node_modules
 .env
 build
+dist
 # .rest files for REST client
 request
 .pnpm-store

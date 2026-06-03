@@ -1,6 +1,7 @@
-const logger = require('./logger')
+import type { ErrorRequestHandler, RequestHandler } from 'express'
+import logger from './logger'
 
-const requestLogger = (request, response, next) => {
+const requestLogger: RequestHandler = (request, response, next) => {
   logger.info('Method:', request.method)
   logger.info('Path:  ', request.path)
   logger.info('Body:  ', request.body)
@@ -8,11 +9,11 @@ const requestLogger = (request, response, next) => {
   next()
 }
 
-const unknownEndpooint = (request, response) => {
+const unknownEndpooint: RequestHandler = (request, response) => {
   response.status(404).send({ error: 'unknown endpoint' })
 }
 
-const errorHandler = (error, request, response, next) => {
+const errorHandler: ErrorRequestHandler = (error, request, response, next) => {
   console.error(error.message)
 
   if (error.name === 'CastError') {
@@ -38,7 +39,7 @@ const errorHandler = (error, request, response, next) => {
   next(error)
 }
 
-module.exports = {
+export default {
   requestLogger,
   unknownEndpooint,
   errorHandler
